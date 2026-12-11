@@ -1082,10 +1082,10 @@ body.result-mode .wrap{ padding-top:0; }
 @media (prefers-reduced-motion: reduce){ .miss-band{ animation:none !important; } }
 </style>
 <style>
-/* ===== 人生総括帯（年収確定後にフッターの上へ出す。見出しは「人生」だけ） ===== */
-.life-band{ display:flex; align-items:center; gap:8px; margin-top:4px; padding:3px 9px; border:1.5px solid rgba(246,196,83,.45); border-radius:12px; background:rgba(246,196,83,.07); text-align:left; animation:hiddenPop .55s cubic-bezier(.2,1.6,.4,1) both; }
-.life-badge{ flex:0 0 auto; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:900; letter-spacing:.14em; white-space:nowrap; background:linear-gradient(180deg,#ffedb0,#f7c948 55%,#e39a06); color:#2a1d02; }
-.life-text{ flex:1; font-size:11.5px; font-weight:700; letter-spacing:.02em; line-height:1.35; color:#fdf3d0; }
+/* ===== 人生総括帯（年収確定後にフッターの上へ出す。見出しは「{登録名}さんの人生」で、JSで差し替える） ===== */
+.life-band{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; margin-top:4px; padding:5px 10px 6px; border:1.5px solid rgba(246,196,83,.45); border-radius:12px; background:rgba(246,196,83,.07); text-align:left; animation:hiddenPop .55s cubic-bezier(.2,1.6,.4,1) both; }
+.life-badge{ padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:900; letter-spacing:.06em; background:linear-gradient(180deg,#ffedb0,#f7c948 55%,#e39a06); color:#2a1d02; }
+.life-text{ font-size:11.5px; font-weight:700; letter-spacing:.02em; line-height:1.35; color:#fdf3d0; }
 @media (prefers-reduced-motion: reduce){ .life-band{ animation:none !important; } }
 /* 700px収納の追加圧縮：人生帯ぶんの高さを余白側で吸収する（年収・職業名の大きさは維持） */
 .card-talk{ margin-top:2px; padding:4px 10px 3px; }
@@ -1137,6 +1137,8 @@ body.result-mode .wrap{ padding-top:0; }
 .life-ch-h{ margin:0 0 3px; font-size:11px; font-weight:900; letter-spacing:.28em; color:#ffd970; }
 .life-ch-text{ margin:0; font-size:13.5px; line-height:1.55; color:#e6ecf5; }
 .life-finale{ margin:7px 0 1px; padding:9px 12px; border:1.5px solid rgba(246,196,83,.55); border-radius:12px; background:rgba(246,196,83,.08); font-size:14px; font-weight:900; line-height:1.55; letter-spacing:.02em; color:#fdf3d0; }
+.life-finale-h{ margin:0 0 3px; font-size:11px; font-weight:900; letter-spacing:.14em; color:#ffd970; }
+.life-finale-t{ margin:0; }
 .life-share{ display:flex; gap:8px; margin-top:12px; }
 .life-share .share-btn{ flex:1; min-height:44px; font-size:12.5px; }
 .life-poster-foot{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; padding-top:9px; border-top:1px solid rgba(255,255,255,.12); font-size:11px; font-weight:700; letter-spacing:.05em; color:#7e90ad; }
@@ -1306,7 +1308,7 @@ body.result-mode .wrap{ padding-top:0; }
 <button class="salary-btn" id="salaryBtn" type="button">年収スロットを回す</button>
 <p class="salary-hint" id="salaryHint" hidden>タップで減速して止まります</p>
 </div>
-<div class="life-band" id="rLifeBand" hidden><span class="life-badge">人生</span><span class="life-text" id="rLifeText"></span></div>
+<div class="life-band" id="rLifeBand" hidden><span class="life-badge" id="rLifeBadge">人生</span><span class="life-text" id="rLifeText"></span></div>
 <div class="card-foot"><span>確率は目安／割合・年収は公的統計</span><span class="card-url">muse.ai/s/zhuan-zhi-gatiya</span><span class="card-hash">#転職ガチャ</span></div>
 <p class="card-rarity-note">レア度は"出やすさ"です。職業の価値とは関係ありません。</p>
 <button class="card-note" id="cardNoteBtn" type="button" aria-haspopup="dialog">なれる確率は目安です（出典・注記）</button>
@@ -2136,8 +2138,8 @@ var JOB_TALK = {
 "農林漁業":"土と森と海に向き合い、この国の食卓を生み出す。",
 "保育士":"小さな「できた」を見逃さず、人生の最初の土台をつくる。"
 };
-/* 大バズ：全26職業対象。レア度が高いほど出にくい（N10%／R7%／SR4%／SSR2%／UR1%）。その職業ならではの成功パターン */
-var OOBAKE_RATES = { N:0.10, R:0.07, SR:0.04, SSR:0.02, UR:0.01 };
+/* 大バズ：全26職業対象。レア度が高いほど出にくい（N14%／R10%／SR6%／SSR3%／UR1.5%）。その職業ならではの成功パターン */
+var OOBAKE_RATES = { N:0.14, R:0.10, SR:0.06, SSR:0.03, UR:0.015 };
 var OOBAKE_BASE = { N:[2.0,4.0], R:[1.8,3.0], SR:[1.6,2.4], SSR:[1.5,2.0], UR:[1.4,1.8] };
 var HIDDEN_RARE = {
 "保育士":"保護者から「先生でよかった」と手紙が届く人気担任",
@@ -2728,7 +2730,7 @@ statRow("希少度", peer, job.prob + "％");
 document.getElementById("rMap").innerHTML = buildMap(job);
 /* ひとこと（職業ごとのリスペクト一言。なければレア度別の文にフォールバック） */
 document.getElementById("rTalk").textContent = JOB_TALK[job.name] || TAGLINES[r];
-/* 大バズ判定：全26職業対象。レア度で確率が変わる（N10%／R7%／SR4%／SSR2%／UR1%）。表示はまだしない：年収スロットを回した時の演出で初めて出す */
+/* 大バズ判定：全26職業対象。レア度で確率が変わる（N14%／R10%／SR6%／SSR3%／UR1.5%）。表示はまだしない：年収スロットを回した時の演出で初めて出す */
 var hiddenHit = !!HIDDEN_RARE[job.name] && Math.random() < (OOBAKE_RATES[r] || 0);
 var hiddenEl = document.getElementById("rHiddenRare");
 if (hiddenHit){
@@ -3513,6 +3515,7 @@ currentLifeText = lifeSummaryFor(job, mult, val);
 /* 生涯編：この結果の物語を1回だけ生成して保持する（画面を行き来しても同じ物語） */
 generateLifeStory(job, mult, val);
 var lifeBandEl = document.getElementById("rLifeBand");
+document.getElementById("rLifeBadge").textContent = (currentUsername || "あなた") + "さんの人生";
 document.getElementById("rLifeText").textContent = currentLifeText;
 lifeBandEl.hidden = false;
 document.getElementById("salaryBtn").hidden = true;
@@ -4076,7 +4079,7 @@ document.getElementById("lifeChips").innerHTML = chips;
 var s = currentLifeStory;
 function chapter(h, text){ return '<div class="life-chapter"><h3 class="life-ch-h">' + h + '</h3><p class="life-ch-text">' + escapeHtml(text) + '</p></div>'; }
 var html = chapter("第1章　出発", s.ch1) + chapter("第2章　若手時代", s.ch2) + chapter("第3章　転機", s.ch3) + chapter("第4章　円熟期", s.ch4);
-html += '<div class="life-chapter"><h3 class="life-ch-h">最終章　晩年</h3><p class="life-ch-text">' + escapeHtml(s.ch5) + '</p><p class="life-finale">' + escapeHtml(s.finale || "") + '</p></div>';
+html += '<div class="life-chapter"><h3 class="life-ch-h">最終章　晩年</h3><p class="life-ch-text">' + escapeHtml(s.ch5) + '</p><div class="life-finale"><p class="life-finale-h">' + escapeHtml((currentUsername || "あなた") + "さんの人生") + '</p><p class="life-finale-t">' + escapeHtml(s.finale || "") + '</p></div></div>';
 document.getElementById("lifeChapters").innerHTML = html;
 var lt = lifeShareTextFor();
 var enc = encodeURIComponent(lt);
